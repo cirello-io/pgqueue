@@ -29,7 +29,7 @@ func BenchmarkThroughput(b *testing.B) {
 		b.Fatal("cannot open database connection pool:", err)
 	}
 	client := Open(pool, DisableAutoVacuum())
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		b.Fatal("cannot create queue table:", err)
 	}

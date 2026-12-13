@@ -49,7 +49,7 @@ func TestClient_CreateTable_errors(t *testing.T) {
 	mock.ExpectExec("CREATE TABLE IF NOT EXISTS").WillReturnError(errExpected)
 	ctx := context.Background()
 	client := Open(mock)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); !errors.Is(err, errExpected) {
 		t.Fatal("unexpected error:", err)
 	}
@@ -62,7 +62,7 @@ func TestClient_ApproximateCount_errors(t *testing.T) {
 	mock.ExpectQuery("SELECT COUNT").WithArgs(anyArg, anyArg).WillReturnError(errExpected)
 	ctx := context.Background()
 	client := Open(mock)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if _, err := client.ApproximateCount(ctx, "queue"); !errors.Is(err, errExpected) {
 		t.Fatal("unexpected error:", err)
 	}
@@ -75,7 +75,7 @@ func TestClient_PushN_errors(t *testing.T) {
 	mock.ExpectCopyFrom(pgx.Identifier{"queue"}, []string{"queue", "state", "content"}).WillReturnError(errExpected)
 	ctx := context.Background()
 	client := Open(mock)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.Push(ctx, "queue", []byte("content")); !errors.Is(err, errExpected) {
 		t.Fatal("unexpected error:", err)
 	}
@@ -90,7 +90,7 @@ func TestClient_ReserveN_errors(t *testing.T) {
 		mock.ExpectQuery("UPDATE").WithArgs(anyArg, anyArg, anyArg, anyArg).WillReturnError(errExpected)
 		ctx := context.Background()
 		client := Open(mock)
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if _, err := client.Reserve(ctx, "queue", 1*time.Second, 1); !errors.Is(err, errExpected) {
 			t.Fatal("unexpected error:", err)
 		}
@@ -102,7 +102,7 @@ func TestClient_ReserveN_errors(t *testing.T) {
 			WillReturnRows(newRows([]string{"id"}).AddRow("1"))
 		ctx := context.Background()
 		client := Open(mock)
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if _, err := client.Reserve(ctx, "queue", 1*time.Second, 1); err == nil {
 			t.Fatal("expected error missing")
 		}
@@ -116,7 +116,7 @@ func TestClient_ReleaseN_errors(t *testing.T) {
 	mock.ExpectExec("UPDATE").WithArgs(anyArg, anyArg, anyArg).WillReturnError(errExpected)
 	ctx := context.Background()
 	client := Open(mock)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.Release(ctx, 1); !errors.Is(err, errExpected) {
 		t.Fatal("unexpected error:", err)
 	}
@@ -129,7 +129,7 @@ func TestClient_ExtendN_errors(t *testing.T) {
 	mock.ExpectExec("UPDATE").WithArgs(anyArg, anyArg).WillReturnError(errExpected)
 	ctx := context.Background()
 	client := Open(mock)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.Extend(ctx, 1*time.Minute, 1); !errors.Is(err, errExpected) {
 		t.Fatal("unexpected error:", err)
 	}
@@ -142,7 +142,7 @@ func TestClient_DeleteN_errors(t *testing.T) {
 	mock.ExpectExec("DELETE").WithArgs(anyArg).WillReturnError(errExpected)
 	ctx := context.Background()
 	client := Open(mock)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.Delete(ctx, 1); !errors.Is(err, errExpected) {
 		t.Fatal("unexpected error:", err)
 	}
@@ -155,7 +155,7 @@ func TestClient_PurgeN_errors(t *testing.T) {
 	mock.ExpectExec("DELETE").WithArgs(anyArg).WillReturnError(errExpected)
 	ctx := context.Background()
 	client := Open(mock)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.Purge(ctx, "queue"); !errors.Is(err, errExpected) {
 		t.Fatal("unexpected error:", err)
 	}
@@ -170,7 +170,7 @@ func TestClient_PopN_errors(t *testing.T) {
 		mock.ExpectQuery("UPDATE").WithArgs(anyArg, anyArg, anyArg).WillReturnError(errExpected)
 		ctx := context.Background()
 		client := Open(mock)
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if _, err := client.Pop(ctx, "queue", 1); !errors.Is(err, errExpected) {
 			t.Fatal("unexpected error:", err)
 		}
@@ -182,7 +182,7 @@ func TestClient_PopN_errors(t *testing.T) {
 			WillReturnRows(newRows([]string{}).AddRow())
 		ctx := context.Background()
 		client := Open(mock)
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if _, err := client.Pop(ctx, "queue", 1); err == nil {
 			t.Fatal("expected error missing")
 		}
@@ -198,7 +198,7 @@ func TestClient_DumpDeadLetterQueue_errors(t *testing.T) {
 		mock.ExpectQuery("SELECT").WithArgs(anyArg, anyArg, anyArg).WillReturnError(errExpected)
 		ctx := context.Background()
 		client := Open(mock, EnableDeadLetterQueue())
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if _, err := client.DumpDeadLetterQueue(ctx, "queue", 1); !errors.Is(err, errExpected) {
 			t.Fatal("unexpected error:", err)
 		}
@@ -210,7 +210,7 @@ func TestClient_DumpDeadLetterQueue_errors(t *testing.T) {
 			WillReturnRows(newRows([]string{"id"}).AddRow("1"))
 		ctx := context.Background()
 		client := Open(mock, EnableDeadLetterQueue())
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if _, err := client.DumpDeadLetterQueue(ctx, "queue", 1); err == nil {
 			t.Fatal("expected error missing")
 		}
@@ -223,7 +223,7 @@ func TestClient_DumpDeadLetterQueue_errors(t *testing.T) {
 			WillReturnRows(newRows([]string{"id", "content"}).CloseError(errExpected))
 		ctx := context.Background()
 		client := Open(mock, EnableDeadLetterQueue())
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if _, err := client.DumpDeadLetterQueue(ctx, "queue", 1); !errors.Is(err, errExpected) {
 			t.Fatal("unexpected error:", err)
 		}
@@ -237,7 +237,7 @@ func TestClient_DumpDeadLetterQueue_errors(t *testing.T) {
 		mock.ExpectExec("DELETE").WithArgs(anyArg).WillReturnError(errExpected)
 		ctx := context.Background()
 		client := Open(mock, EnableDeadLetterQueue())
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if _, err := client.DumpDeadLetterQueue(ctx, "queue", 1); !errors.Is(err, errExpected) {
 			t.Fatal("unexpected error:", err)
 		}
@@ -252,7 +252,7 @@ func TestClient_vacuum_errors(t *testing.T) {
 		mock.ExpectExec("DELETE").WithArgs(anyArg, anyArg).WillReturnError(errExpected)
 		ctx := context.Background()
 		client := Open(mock)
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if stats := client.Vacuum(ctx); !errors.Is(stats.ErrDone, errExpected) {
 			t.Fatal("unexpected error:", stats.ErrDone)
 		}
@@ -265,7 +265,7 @@ func TestClient_vacuum_errors(t *testing.T) {
 		mock.ExpectExec("UPDATE").WithArgs(anyArg, anyArg, anyArg, anyArg).WillReturnError(errExpected)
 		ctx := context.Background()
 		client := Open(mock)
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if stats := client.Vacuum(ctx); !errors.Is(stats.ErrRestoreStale, errExpected) {
 			t.Fatal("unexpected error:", stats.ErrRestoreStale)
 		}
@@ -279,7 +279,7 @@ func TestClient_vacuum_errors(t *testing.T) {
 		mock.ExpectExec("DELETE").WithArgs(anyArg, anyArg, anyArg).WillReturnError(errExpected)
 		ctx := context.Background()
 		client := Open(mock)
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if stats := client.Vacuum(ctx); !errors.Is(stats.ErrBadMessagesDelete, errExpected) {
 			t.Fatal("unexpected error:", stats.ErrBadMessagesDelete)
 		}
@@ -293,7 +293,7 @@ func TestClient_vacuum_errors(t *testing.T) {
 		mock.ExpectExec("UPDATE").WithArgs(anyArg, anyArg, anyArg, anyArg).WillReturnError(errExpected)
 		ctx := context.Background()
 		client := Open(mock, EnableDeadLetterQueue())
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if stats := client.Vacuum(ctx); !errors.Is(stats.ErrDeadLetterQueue, errExpected) {
 			t.Fatal("unexpected error:", stats.ErrDeadLetterQueue)
 		}
@@ -308,7 +308,7 @@ func TestClient_vacuum_errors(t *testing.T) {
 		mock.ExpectExec("VACUUM").WillReturnError(errExpected)
 		ctx := context.Background()
 		client := Open(mock)
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if stats := client.Vacuum(ctx); !errors.Is(stats.ErrTableVacuum, errExpected) {
 			t.Fatal("unexpected error:", stats.ErrTableVacuum)
 		}
@@ -320,7 +320,7 @@ func TestClient_vacuum_errors(t *testing.T) {
 		mock.ExpectExec("UPDATE").WithArgs(anyArg, anyArg, anyArg, anyArg).WillReturnError(errors.New("mock error"))
 		ctx := context.Background()
 		client := Open(mock, WithMaxDeliveries(0))
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if stats := client.Vacuum(ctx); stats.Err() != nil {
 			t.Fatal("unexpected error:", stats.Err())
 		}

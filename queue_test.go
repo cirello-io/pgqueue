@@ -43,7 +43,7 @@ func TestOverload(t *testing.T) {
 		t.Parallel()
 		ctx := context.Background()
 		client := Open(setupPool(t), WithCustomTable("overloadpoppush"), DisableAutoVacuum())
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if err := client.CreateTable(ctx); err != nil {
 			t.Fatal("cannot create queue table:", err)
 		}
@@ -99,7 +99,7 @@ func TestOverload(t *testing.T) {
 		t.Parallel()
 		ctx := context.Background()
 		client := Open(setupPool(t), WithCustomTable("overloadpopreservedelete"), DisableAutoVacuum())
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if err := client.CreateTable(ctx); err != nil {
 			t.Fatal("cannot create queue table:", err)
 		}
@@ -176,7 +176,7 @@ func TestDeadLetterDump(t *testing.T) {
 			EnableDeadLetterQueue(),
 			WithCustomTable("deadletter-dump-dead-letter-queue"),
 		)
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if err := client.CreateTable(ctx); err != nil {
 			t.Fatal("cannot create queue table:", err)
 		}
@@ -220,7 +220,7 @@ func TestDeadLetterDump(t *testing.T) {
 			EnableDeadLetterQueue(),
 			WithCustomTable("deadletter-dump-closed-client"),
 		)
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if err := client.CreateTable(ctx); err != nil {
 			t.Fatal("cannot create queue table:", err)
 		}
@@ -256,7 +256,7 @@ func TestDeadLetterDump(t *testing.T) {
 			EnableDeadLetterQueue(),
 			WithCustomTable("deadletter-empty-queue"),
 		)
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if err := client.CreateTable(ctx); err != nil {
 			t.Fatal("cannot create queue table:", err)
 		}
@@ -273,7 +273,7 @@ func TestReconfiguredClient(t *testing.T) {
 		t.Parallel()
 		ctx := context.Background()
 		client := Open(setupPool(t), WithCustomTable("queue2"))
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if err := client.CreateTable(ctx); err != nil {
 			t.Fatal("cannot create queue table:", err)
 		}
@@ -309,7 +309,7 @@ func TestValidationErrors(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	client := Open(setupPool(t), WithCustomTable("validation-errors"), DisableAutoVacuum())
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		t.Fatal("cannot create queue table:", err)
 	}
@@ -330,7 +330,7 @@ func TestDisableDeadLetterQueue(t *testing.T) {
 		DisableAutoVacuum(),
 		WithCustomTable("disable-deadletter-queue"),
 	)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		t.Fatal("cannot create queue table:", err)
 	}
@@ -361,7 +361,7 @@ func TestQueueApproximateCount(t *testing.T) {
 			t.Fatalf("cannot open database connection pool: %v", err)
 		}
 		client := Open(pool, WithCustomTable("queue-approximate-count-full-queue"))
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if err := client.CreateTable(ctx); err != nil {
 			t.Fatalf("cannot create queue table: %v", err)
 		}
@@ -399,7 +399,7 @@ func TestQueueApproximateCount(t *testing.T) {
 			t.Fatalf("cannot open database connection pool: %v", err)
 		}
 		client := Open(pool, WithCustomTable("queue-approximate-count-empty-queue"))
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if err := client.CreateTable(ctx); err != nil {
 			t.Fatalf("cannot create queue table: %v", err)
 		}
@@ -518,7 +518,7 @@ func TestMessageAttributes(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	client := Open(setupPool(t), WithCustomTable("message-attributes"), DisableAutoVacuum())
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		t.Fatal("cannot create queue table:", err)
 	}
@@ -552,7 +552,7 @@ func TestPurge(t *testing.T) {
 		t.Fatal("cannot open database connection pool:", err)
 	}
 	client := Open(pool, DisableAutoVacuum(), WithCustomTable("purge"))
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		t.Fatal("cannot create queue table:", err)
 	}
@@ -585,7 +585,7 @@ func TestReleaseN(t *testing.T) {
 			t.Fatal("cannot open database connection pool:", err)
 		}
 		client := Open(pool, DisableAutoVacuum(), WithCustomTable("release-n-full-release"))
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if err := client.CreateTable(ctx); err != nil {
 			t.Fatal("cannot create queue table:", err)
 		}
@@ -609,7 +609,7 @@ func TestReleaseN(t *testing.T) {
 			t.Fatal("cannot open database connection pool:", err)
 		}
 		client := Open(pool, DisableAutoVacuum(), WithCustomTable("release-n-incomplete-release"))
-		defer client.Close()
+		defer func() { _ = client.Close() }()
 		if err := client.CreateTable(ctx); err != nil {
 			t.Fatal("cannot create queue table:", err)
 		}
@@ -635,7 +635,7 @@ func TestClient_autoVacuum(t *testing.T) {
 		t.Fatal("cannot open database connection pool:", err)
 	}
 	client := Open(pool, WithCustomTable("autoVacuum"))
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		t.Fatal("cannot create queue table:", err)
 	}

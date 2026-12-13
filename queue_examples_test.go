@@ -33,7 +33,7 @@ func Example_basic() {
 		log.Fatalln("cannot open database connection pool:", err)
 	}
 	client := pgqueue.Open(pool)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		log.Fatalln("cannot create queue table:", err)
 	}
@@ -57,7 +57,7 @@ func Example_emptyQueue() {
 		log.Fatalln("cannot open database connection pool:", err)
 	}
 	client := pgqueue.Open(pool)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		log.Fatalln("cannot create queue table:", err)
 	}
@@ -74,7 +74,7 @@ func Example_reservation() {
 		log.Fatalln("cannot open database connection pool:", err)
 	}
 	client := pgqueue.Open(pool)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		log.Fatalln("cannot create queue table:", err)
 	}
@@ -101,7 +101,7 @@ func Example_reservedReleased() {
 		log.Fatalln("cannot open database connection pool:", err)
 	}
 	client := pgqueue.Open(pool)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		log.Fatalln("cannot create queue table:", err)
 	}
@@ -128,7 +128,7 @@ func Example_reservedReleasedDeleted() {
 		log.Fatalln("cannot open database connection pool:", err)
 	}
 	client := pgqueue.Open(pool)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		log.Fatalln("cannot create queue table:", err)
 	}
@@ -155,7 +155,7 @@ func Example_reservedTouch() {
 		log.Fatalln("cannot open database connection pool:", err)
 	}
 	client := pgqueue.Open(pool)
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		log.Fatalln("cannot create queue table:", err)
 	}
@@ -183,7 +183,7 @@ func Example_vacuum() {
 		log.Fatalln("cannot open database connection pool:", err)
 	}
 	client := pgqueue.Open(pool, pgqueue.WithMaxDeliveries(1), pgqueue.DisableAutoVacuum())
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 	if err := client.CreateTable(ctx); err != nil {
 		log.Fatalln("cannot create queue table:", err)
 	}
